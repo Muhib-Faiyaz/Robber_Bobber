@@ -6,9 +6,15 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.MediaPlayer;
+import javafx.scene.media.Media;
+
 
 public class MainMenu extends FXGLMenu {
-    
+      
+    private MediaPlayer menuMusic;
+
+
     public MainMenu (){
 
         super(MenuType.MAIN_MENU);
@@ -48,5 +54,28 @@ public class MainMenu extends FXGLMenu {
 
         getContentRoot().getChildren().add(layout);
 
+    }
+    @Override
+    public void onCreate() {
+        var track = MainMenu.class.getResource("/assets/music/menuMusic.mp3");
+
+        if (track == null) {
+            System.err.println("Missing menu music: /assets/music/menuMusic.mp3");
+            return;
+        }
+
+        menuMusic = new MediaPlayer(new Media(track.toExternalForm()));
+        menuMusic.setVolume(0.25);
+        menuMusic.setCycleCount(MediaPlayer.INDEFINITE);
+        menuMusic.play();
+    }
+
+    @Override
+    public void onDestroy() {
+        if (menuMusic != null) {
+            menuMusic.stop();
+            menuMusic.dispose();
+            menuMusic = null;
+        }
     }
 }

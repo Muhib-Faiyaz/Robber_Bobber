@@ -4,12 +4,25 @@ import com.almasb.fxgl.app.GameSettings;
 import static com.almasb.fxgl.dsl.FXGL.*;
 import com.almasb.fxgl.entity.Entity;
 import com.almasb.fxgl.input.UserAction;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.VBox;
 
 import com.almasb.fxgl.app.scene.FXGLMenu;
 import com.almasb.fxgl.app.scene.SceneFactory;
 
 import javafx.scene.paint.Color;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 
 public class CoreApp extends GameApplication {
 
@@ -27,10 +40,12 @@ private WallMovement wallMovement;
 private enum Phase {PLAYING , LOST , WON}
 private Phase  phase = Phase.PLAYING;
 
-private Hud hud;
-
 private final java.util.List <String[]> rooms = new Room().getMaps();
 private int levelIndex =0;
+
+private Hud hud;
+
+private MediaPlayer gameOverMusic;
 
  public static void main(String[] args) { launch(args); }
 
@@ -102,6 +117,8 @@ private void startRoom(String[] map) {
 
 
 private void openRoom(int index) {
+
+    stopGameOverMusic();
 
     Alarm.reset();
     levelIndex = index;
@@ -217,6 +234,62 @@ private void openRoom(int index) {
          
     } 
 
+       @Override 
+    protected void initUI(){
+        hud =new Hud();
+        hud.initUI();
+    }
+
+    private void showGameOver() {
+    Label title = new Label("GAME OVER");
+    title.setStyle(
+            "-fx-font-family: 'Monospaced';" +
+            "-fx-font-size: 44px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-text-fill: #ffd36a;"
+    );
+
+    Button retry = new Button("Retry");
+    retry.setStyle(
+            "-fx-background-color: #ffd36a;" +
+            "-fx-text-fill: #24190d;" +
+            "-fx-font-size: 18px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-padding: 10 32;"
+    );
+    retry.setOnAction(event -> openRoom(levelIndex));
+
+    Label shortcut = new Label("Press R to retry");
+    shortcut.setStyle("-fx-text-fill: #d6dae2;");
+
+    int coinsLeft = getGameWorld().getEntitiesByType(Kind.COIN).size();
+
+    Label remaining = new Label("Coins remaining: " + coinsLeft);
+    remaining.setStyle("-fx-text-fill: #ffd36a; -fx-font-size: 18px;");
+
+    VBox overlay = new VBox(16, title, remaining, retry, shortcut);
+    overlay.setAlignment(Pos.CENTER);
+    overlay.setPrefSize(getAppWidth(), getAppHeight());
+    
+    var jailArt = CoreApp.class.getResource( "/assets/textures/gameOver.png");
+
+    if (jailArt != null) {
+        overlay.setStyle(
+                "-fx-background-image: url('" + jailArt.toExternalForm() + "');" +
+                "-fx-background-size: cover;" +
+                "-fx-background-position: center;" +
+                "-fx-background-repeat: no-repeat;"
+        );
+    } else {
+        overlay.setStyle("-fx-background-color: #0a0e18;");
+        System.err.println("Missing game-over-background.png in assets/textures");
+    }
+
+    addUINode(overlay, 0, 0);
+    startGameOverMusic();
+
+    }
+ 
 
     private void finish(Phase next){
         if(phase != Phase.PLAYING) return;
@@ -232,14 +305,31 @@ private void openRoom(int index) {
             play("exit.wav");
         }
         else{
-            hud.setStatus("Press R to retry");
+            showGameOver();
         }
 
     }
-    @Override 
-    protected void initUI(){
-        hud =new Hud();
-        hud.initUI();
+
+    private void startGameOverMusic() {
+    stopGameOverMusic();
+
+    var track = CoreApp.class.getResource("/assets/music/menuMusic.mp3");
+    if (track == null) {
+        System.err.println("Missing menuMusic.mp3 in assets/music");
+        return;
     }
+
+    gameOverMusic = new MediaPlayer(new Media(track.toExternalForm()));
+    gameOverMusic.setVolume(0.10);
+    gameOverMusic.setCycleCount(MediaPlayer.INDEFINITE);
+    gameOverMusic.play();
+}
+
+    private void stopGameOverMusic() {
+        if (gameOverMusic != null) {
+            gameOverMusic.dispose();
+            gameOverMusic = null;
+        }
+}
  
 }
