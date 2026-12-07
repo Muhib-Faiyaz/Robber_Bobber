@@ -6,6 +6,9 @@ import com.almasb.fxgl.entity.Entity;
 import com.almasb.fxgl.input.UserAction;
 import javafx.scene.input.KeyCode;
 
+import com.almasb.fxgl.app.scene.FXGLMenu;
+import com.almasb.fxgl.app.scene.SceneFactory;
+
 import javafx.scene.paint.Color;
 
 public class CoreApp extends GameApplication {
@@ -35,9 +38,18 @@ private int levelIndex =0;
  @Override
  protected void initSettings(GameSettings settings) {
  settings.setTitle("Caught In The Act");
- settings.setVersion("0.010");
+ settings.setVersion("0.90");
  settings.setWidth(windowX);
  settings.setHeight(windowY);
+
+settings.setMainMenuEnabled(true);
+
+settings.setSceneFactory(new SceneFactory() {
+    @Override
+    public FXGLMenu newMainMenu() {
+        return new MainMenu();
+    }
+});
  
  }
 

@@ -41,7 +41,8 @@ public class gameEntityFactory implements EntityFactory {
     
     return entityBuilder(data)
     .type(Kind.COIN)
-    .viewWithBBox(new Circle(10, Color.RED))
+    .view("coin.png")
+    .bbox(new HitBox(BoundingShape.circle(10)))
     .collidable()
     .with("Value",value)
     .build();
@@ -117,7 +118,8 @@ public Entity spawnWall(SpawnData data) {
 
     return entityBuilder(data)
     .type(Kind.TRAP)
-    .viewWithBBox(view)
+    .view("laserTrap.png")
+    .bbox(new HitBox(BoundingShape.box(width,height)))
     .collidable()
     .with(new LaserTrap(view))
     .build();
