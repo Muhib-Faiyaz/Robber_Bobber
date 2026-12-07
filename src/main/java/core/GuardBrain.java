@@ -17,7 +17,7 @@ import static com.almasb.fxgl.dsl.FXGL.getGameWorld;
 
 /** PATROL -> player inside beam -> CHASE -> RETURN (retraces its steps) -> PATROL. */
 public class GuardBrain extends Component {
-    private static final double RANGE = 240, PATROL_SPEED = 95, CHASE_SPEED = 280, MAX_CHASE_TIME = 4;
+    private static final double RANGE = 240, PATROL_SPEED = 95, CHASE_SPEED = 250, MAX_CHASE_TIME = 4;
     private static final double HALF_ANGLE = Math.toRadians(24);
     private static final int RAYS = 16;
 
@@ -180,5 +180,9 @@ public class GuardBrain extends Component {
 
     private static boolean inWall(List<Rectangle2D> walls, double x, double y) {
         return walls.stream().anyMatch(w -> w.contains(x, y));
+    }
+
+    public boolean isChasing() {
+    return state == State.CHASE;
     }
 }

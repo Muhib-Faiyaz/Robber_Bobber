@@ -16,11 +16,6 @@ import com.almasb.fxgl.app.scene.SceneFactory;
 
 import javafx.scene.paint.Color;
 
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
-
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
@@ -46,6 +41,11 @@ private int levelIndex =0;
 private Hud hud;
 
 private MediaPlayer gameOverMusic;
+private MediaPlayer gameplayMusic;
+private MediaPlayer chaseMusic;
+private boolean roomMusicStarted;
+private boolean chaseMusicActive;
+private MediaPlayer victoryMusic;
 
  public static void main(String[] args) { launch(args); }
 
@@ -119,6 +119,11 @@ private void startRoom(String[] map) {
 private void openRoom(int index) {
 
     stopGameOverMusic();
+    stopRoomMusic();
+    if (victoryMusic != null) {
+    victoryMusic.dispose();
+    victoryMusic = null;
+    }
 
     Alarm.reset();
     levelIndex = index;
@@ -212,7 +217,8 @@ private void openRoom(int index) {
     protected void onUpdate(double tpf){
         if (phase != Phase.PLAYING) return;
 
-        
+        updateRoomMusic();
+
         double dx=(right? 1:0) - (left? 1:0);
         double dy= (down? 1:0) - (up? 1:0);
 
@@ -300,9 +306,11 @@ private void openRoom(int index) {
 
         set("finished", true);
 
+        stopRoomMusic();
+
         if(phase == Phase.WON){
-            hud.setStatus("Confrats you Escaped! Press R to restart");
             play("exit.wav");
+            showWinScreen();
         }
         else{
             showGameOver();
@@ -330,6 +338,121 @@ private void openRoom(int index) {
             gameOverMusic.dispose();
             gameOverMusic = null;
         }
+}
+
+    private MediaPlayer loadLoop(String path, double volume) {
+    var file = CoreApp.class.getResource(path);
+    if (file == null) {
+        System.err.println("Missing music file: " + path);
+        return null;
+    }
+
+    MediaPlayer player = new MediaPlayer(new Media(file.toExternalForm()));
+    player.setVolume(volume);
+    player.setCycleCount(MediaPlayer.INDEFINITE);
+    return player;
+}
+
+    private void updateRoomMusic() {
+    if (!roomMusicStarted) {
+        gameplayMusic = loadLoop("/assets/music/Interlude Normal.mp3", 0.1);
+        chaseMusic = loadLoop("/assets/music/guardsChase.wav", 0.40);
+        roomMusicStarted = true;
+
+        if (gameplayMusic != null) {
+            gameplayMusic.play();
+        }
+    }
+
+    boolean anyGuardChasing = getGameWorld()
+            .getEntitiesByType(Kind.GUARD)
+            .stream()
+            .anyMatch(guard -> guard.getComponent(GuardBrain.class).isChasing());
+
+    if (anyGuardChasing == chaseMusicActive) {
+        return;
+    }
+
+    chaseMusicActive = anyGuardChasing;
+
+    if (chaseMusicActive) {
+        if (gameplayMusic != null) gameplayMusic.pause();
+        if (chaseMusic != null) chaseMusic.play();
+    } else {
+        if (chaseMusic != null) chaseMusic.stop();
+        if (gameplayMusic != null) gameplayMusic.play();
+    }
+}
+
+    private void stopRoomMusic() {
+    if (gameplayMusic != null) {
+        gameplayMusic.dispose();
+        gameplayMusic = null;
+    }
+
+    if (chaseMusic != null) {
+        chaseMusic.dispose();
+        chaseMusic = null;
+    }
+
+    roomMusicStarted = false;
+    chaseMusicActive = false;
+}
+
+
+private void showWinScreen() {
+    boolean hasNextLevel = levelIndex + 1 < rooms.size();
+
+    Label title = new Label(hasNextLevel ? "LEVEL COMPLETE" : "CAMPAIGN COMPLETE");
+    title.setStyle(
+            "-fx-font-size: 42px;" +
+            "-fx-font-weight: bold;" +
+            "-fx-text-fill: #ffd36a;"
+    );
+
+    Label instructions = new Label(hasNextLevel
+            ? "Press Enter for the next level or R to replay this one."
+            : "You escaped every level! Press R to replay the final room.");
+    instructions.setStyle("-fx-font-size: 16px; -fx-text-fill: white;");
+
+    Button next = new Button(hasNextLevel ? "Next Level" : "Replay Final Room");
+    next.setStyle(
+            "-fx-background-color: #ffd36a;" +
+            "-fx-text-fill: #24190d;" +
+            "-fx-font-size: 18px;" +
+            "-fx-padding: 10 30;"
+    );
+    next.setOnAction(event ->
+            openRoom(hasNextLevel ? levelIndex + 1 : levelIndex));
+
+    VBox overlay = new VBox(16, title, instructions, next);
+    overlay.setAlignment(Pos.CENTER);
+    overlay.setPrefSize(getAppWidth(), getAppHeight());
+
+    var rooftop = CoreApp.class.getResource("/assets/textures/winMenu1.png");
+
+    if (hasNextLevel && rooftop != null) {
+
+        overlay.getChildren().remove(title);
+        overlay.setAlignment(Pos.TOP_CENTER);
+
+        overlay.setStyle(
+                "-fx-background-image: url('" + rooftop.toExternalForm() + "');" +
+                "-fx-background-size: cover;" +
+                "-fx-background-position: center;" +
+                "-fx-background-repeat: no-repeat;" +
+                "-fx-padding: 325 0 0 0;"
+        );
+    } else {
+        overlay.setStyle("-fx-background-color: rgba(10, 14, 24, 0.88);");
+    }
+    addUINode(overlay, 0, 0);
+
+    victoryMusic = loadLoop("/assets/music/gameWin.wav", 0.30);
+    if (victoryMusic != null) {
+        victoryMusic.setCycleCount(1);
+        victoryMusic.play();
+    }
 }
  
 }
