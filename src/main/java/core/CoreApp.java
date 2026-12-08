@@ -1,25 +1,15 @@
 package core;
+
+import static com.almasb.fxgl.dsl.FXGL.*;
 import com.almasb.fxgl.app.GameApplication;
 import com.almasb.fxgl.app.GameSettings;
-import static com.almasb.fxgl.dsl.FXGL.*;
 import com.almasb.fxgl.entity.Entity;
 import com.almasb.fxgl.input.UserAction;
-
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.input.KeyCode;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.VBox;
-
 import com.almasb.fxgl.app.scene.FXGLMenu;
 import com.almasb.fxgl.app.scene.SceneFactory;
 
+import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
-
-import javafx.scene.media.Media;
-import javafx.scene.media.MediaPlayer;
-
 import javafx.application.Platform;
 import javafx.scene.Cursor;
 
@@ -43,14 +33,11 @@ private int levelIndex =0;
 
 private Hud hud;
 
-private MediaPlayer gameOverMusic;
-private MediaPlayer gameplayMusic;
-private MediaPlayer chaseMusic;
-private boolean roomMusicStarted;
-private boolean chaseMusicActive;
-private MediaPlayer victoryMusic;
-
 private boolean roomTransitionPending;
+
+private final WinScreen winScreen = new WinScreen();
+private final GameOverScreen gameOverScreen = new GameOverScreen();
+private final RoomMusic roomMusic = new RoomMusic();
 
  public static void main(String[] args) { launch(args); }
 
@@ -85,8 +72,7 @@ settings.setSceneFactory(new SceneFactory() {
  @Override
  protected void initGame() {
     
-    getGameScene().setBackgroundColor(Color.web("#202B38")); // NEW: HUD text is white
-
+    getGameScene().setBackgroundColor(Color.web("#202B38")); 
     getGameWorld().addEntityFactory(new gameEntityFactory());
 
     phase = Phase.PLAYING;
@@ -122,25 +108,20 @@ private void startRoom(String[] map) {
 
 
 private void openRoom(int index) {
-
-    if(roomTransitionPending) return ;
-
+    if (roomTransitionPending) return;
     roomTransitionPending = true;
-    
-    Platform.runLater(()->{
-    stopGameOverMusic();
-    stopRoomMusic();
-    if (victoryMusic != null) {
-    victoryMusic.dispose();
-    victoryMusic = null;
-    }
 
-    Alarm.reset();
-    levelIndex = index;
-    getGameController().startNewGame();
+    Platform.runLater(() -> {
+        gameOverScreen.stopMusic();
+        winScreen.stopMusic();
+        roomMusic.stop();
+
+        Alarm.reset();
+        levelIndex = index;
+        getGameController().startNewGame();
     });
-    
-}   
+}
+
  @Override 
  protected void initPhysics(){
 
@@ -205,20 +186,14 @@ private void openRoom(int index) {
             openRoom(levelIndex + 1);
         }
     });
-    onKeyDown(KeyCode.T, () -> play("EXIT_HIT.wav"));
-    onKeyDown(KeyCode.Y, () -> play("guardsChase.wav"));
-    onKeyDown(KeyCode.U, () -> play("guardSpot.wav"));
-    onKeyDown(KeyCode.I, () -> play("wallHit.wav"));
-    onKeyDown(KeyCode.O, () -> play("Alarm.wav"));
-    onKeyDown(KeyCode.P, () -> play("COIN.wav"));
-
+    
     }
     
     @Override 
     protected void onUpdate(double tpf){
         if (phase != Phase.PLAYING) return;
 
-        updateRoomMusic();
+        roomMusic.update();
 
         double dx=(right? 1:0) - (left? 1:0);
         double dy= (down? 1:0) - (up? 1:0);
@@ -251,48 +226,7 @@ private void openRoom(int index) {
             roomTransitionPending = false;
         });
     }
-
-   private void showGameOver() {
-    double width = getAppWidth();
-    double height = getAppHeight();
-
-    Pane overlay = new Pane();
-    overlay.setPrefSize(width, height);
-
-    Button restart = new Button("Restart");
-    restart.setManaged(false);
-    restart.setPickOnBounds(true);
-    restart.setOnAction(event -> openRoom(levelIndex));
-
-    var jailArt = CoreApp.class.getResource("/assets/textures/gameOver.png");
-
-    if (jailArt != null) {
-        overlay.setStyle(
-                "-fx-background-image: url('" + jailArt.toExternalForm() + "');" +
-                "-fx-background-size: 100% 100%;" +
-                "-fx-background-repeat: no-repeat;"
-        );
-
-        restart.setOpacity(0);
-        // Restart artwork bounds in the 800 × 600 image.
-        restart.resizeRelocate(
-                272 * width / 800.0,
-                262 * height / 600.0,
-                274 * width / 800.0,
-                86 * height / 600.0
-        );
-    } else {
-        System.err.println("Missing /assets/textures/gameOver.png");
-        overlay.setStyle("-fx-background-color: #0a0e18;");
-        restart.resizeRelocate((width - 160) / 2, (height - 48) / 2, 160, 48);
-    }
-
-    overlay.getChildren().add(restart);
-    addUINode(overlay, 0, 0);
-    startGameOverMusic();
-}
- 
-
+    
     private void finish(Phase next){
         if(phase != Phase.PLAYING) return;
 
@@ -302,161 +236,17 @@ private void openRoom(int index) {
 
         set("finished", true);
 
-        stopRoomMusic();
+        roomMusic.stop();
 
-        if(phase == Phase.WON){
-            play("exit.wav");
-            showWinScreen();
+        if (phase == Phase.WON) {
+            int nextIndex = levelIndex + 1;
+            boolean hasNextLevel = nextIndex < rooms.size();
+
+            winScreen.show(hasNextLevel, () -> openRoom(nextIndex));
+        } else {
+            int currentIndex = levelIndex;
+            gameOverScreen.show(() -> openRoom(currentIndex));
         }
-        else{
-            showGameOver();
-        }
 
-    }
-
-    private void startGameOverMusic() {
-    stopGameOverMusic();
-
-    var track = CoreApp.class.getResource("/assets/music/gameOver.mp3");
-    if (track == null) {
-        System.err.println("Missing menuMusic.mp3 in assets/music");
-        return;
-    }
-
-    gameOverMusic = new MediaPlayer(new Media(track.toExternalForm()));
-    gameOverMusic.setVolume(0.25);
-    gameOverMusic.setCycleCount(MediaPlayer.INDEFINITE);
-    gameOverMusic.play();
-}
-
-    private void stopGameOverMusic() {
-        if (gameOverMusic != null) {
-            gameOverMusic.dispose();
-            gameOverMusic = null;
-        }
-}
-
-    private MediaPlayer loadLoop(String path, double volume) {
-    var file = CoreApp.class.getResource(path);
-    if (file == null) {
-        System.err.println("Missing music file: " + path);
-        return null;
-    }
-
-    MediaPlayer player = new MediaPlayer(new Media(file.toExternalForm()));
-    player.setVolume(volume);
-    player.setCycleCount(MediaPlayer.INDEFINITE);
-    return player;
-}
-
-    private void updateRoomMusic() {
-    if (!roomMusicStarted) {
-        gameplayMusic = loadLoop("/assets/music/Interlude Normal.mp3", 0.1);
-        chaseMusic = loadLoop("/assets/music/guardsChase.wav", 0.40);
-        roomMusicStarted = true;
-
-        if (gameplayMusic != null) {
-            gameplayMusic.play();
-        }
-    }
-
-    boolean anyGuardChasing = getGameWorld()
-            .getEntitiesByType(Kind.GUARD)
-            .stream()
-            .anyMatch(guard -> guard.getComponent(GuardBrain.class).isChasing());
-
-    if (anyGuardChasing == chaseMusicActive) {
-        return;
-    }
-
-    chaseMusicActive = anyGuardChasing;
-
-    if (chaseMusicActive) {
-        if (gameplayMusic != null) gameplayMusic.pause();
-        if (chaseMusic != null) chaseMusic.play();
-    } else {
-        if (chaseMusic != null) chaseMusic.stop();
-        if (gameplayMusic != null) gameplayMusic.play();
-    }
-}
-
-    private void stopRoomMusic() {
-    if (gameplayMusic != null) {
-        gameplayMusic.dispose();
-        gameplayMusic = null;
-    }
-
-    if (chaseMusic != null) {
-        chaseMusic.dispose();
-        chaseMusic = null;
-    }
-
-    roomMusicStarted = false;
-    chaseMusicActive = false;
-}
-
-
-private void showWinScreen() {
-    int nextIndex = levelIndex + 1;
-    boolean hasNextLevel = nextIndex < rooms.size();
-
-    double width = getAppWidth();
-    double height = getAppHeight();
-
-    Pane overlay = new Pane();
-    overlay.setPrefSize(width, height);
-
-    String imagePath = hasNextLevel
-            ? "/assets/textures/winMenu1.png"
-            : "/assets/textures/gameWin2.png";
-
-    var artwork = CoreApp.class.getResource(imagePath);
-
-    if (artwork != null) {
-        overlay.setStyle(
-                "-fx-background-image: url('" + artwork.toExternalForm() + "');" +
-                "-fx-background-size: 100% 100%;" +
-                "-fx-background-repeat: no-repeat;"
-        );
-    } else {
-        System.err.println("Missing win artwork: " + imagePath);
-        overlay.setStyle("-fx-background-color: #0a0e18;");
-
-        Label message = new Label(hasNextLevel
-                ? "Level Complete · Press Enter for the next level"
-                : "Campaign Complete · Press R to replay the final room");
-        message.setStyle("-fx-text-fill: white; -fx-font-size: 18px;");
-        message.setPrefWidth(width);
-        message.setAlignment(Pos.CENTER);
-        message.relocate(0, height / 2);
-        overlay.getChildren().add(message);
-    }
-
-    if (hasNextLevel && artwork != null) {
-        Button next = new Button("Next Level");
-        next.setManaged(false);
-        next.setPickOnBounds(true);
-        next.setOpacity(0);
-        next.setOnAction(event -> openRoom(nextIndex));
-
-        // Approximate button bounds on the black-striped rooftop art at 800 × 600.
-        next.resizeRelocate(
-                278 * width / 800.0,
-                356 * height / 600.0,
-                243 * width / 800.0,
-                71 * height / 600.0
-        );
-
-        overlay.getChildren().add(next);
-    }
-
-    addUINode(overlay, 0, 0);
-
-    victoryMusic = loadLoop("/assets/music/gameWin.wav", 0.30);
-    if (victoryMusic != null) {
-        victoryMusic.setCycleCount(1);
-        victoryMusic.play();
-    }
-}
- 
+    } 
 }
