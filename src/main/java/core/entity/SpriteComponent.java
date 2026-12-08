@@ -1,4 +1,4 @@
-package core;
+package core.entity;
 
 import com.almasb.fxgl.entity.component.Component;
 import com.almasb.fxgl.texture.AnimatedTexture;

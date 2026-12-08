@@ -1,7 +1,10 @@
-package core;
+package core.gameplay;
 
 import com.almasb.fxgl.entity.Entity;
 import com.almasb.fxgl.entity.component.Component;
+
+import core.entity.Kind;
+import core.entity.SpriteComponent;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.paint.Color;
@@ -36,7 +39,7 @@ public class GuardBrain extends Component {
     private double facing, chaseTime, alertTime;
     
 
-    GuardBrain(Entity target, WallMovement movement, PatrolRoutes.Route route) {
+    public GuardBrain(Entity target, WallMovement movement, PatrolRoutes.Route route) {
         this.target = target;
         this.movement = movement;
         this.route = route.points();

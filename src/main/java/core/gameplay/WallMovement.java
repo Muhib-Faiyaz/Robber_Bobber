@@ -1,20 +1,22 @@
-package core;
+package core.gameplay;
 
 import static com.almasb.fxgl.dsl.FXGL.getGameWorld;
 import com.almasb.fxgl.entity.Entity;
 
+import core.entity.Kind;
 
-final class WallMovement {
+
+public final class WallMovement {
 
     private final int worldWidth;
     private final int worldHeight;
 
-    WallMovement(int worldWidth,int worldHeight){
+    public WallMovement(int worldWidth,int worldHeight){
         this.worldHeight=worldHeight;
         this.worldWidth= worldWidth;
     }
     
-    void move(Entity actor, double dx, double dy){
+    public void move(Entity actor, double dx, double dy){
 
         int width = actor.getInt("width");
         int height = actor.getInt("height");

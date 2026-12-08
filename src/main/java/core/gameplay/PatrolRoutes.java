@@ -1,4 +1,4 @@
-package core;
+package core.gameplay;
 
 import com.almasb.fxgl.entity.Entity;
 import javafx.geometry.Point2D;
@@ -10,8 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-final class PatrolRoutes {
-    record Route(List<Point2D> points, boolean detectThroughWalls) {}
+public final class PatrolRoutes {
+    public record Route(List<Point2D> points, boolean detectThroughWalls) {}
     private record Tile(int column, int row) {}
 
     private final int tileSize;
@@ -21,7 +21,7 @@ final class PatrolRoutes {
         this.tileSize = tileSize;
     }
 
-    static PatrolRoutes load(int tileSize) {
+    public static PatrolRoutes load(int tileSize) {
         PatrolRoutes result = new PatrolRoutes(tileSize);
 
         try (var input = PatrolRoutes.class.getResourceAsStream(
@@ -58,7 +58,7 @@ final class PatrolRoutes {
         }
     }
 
-    Route forGuard(Entity guard) {
+    public Route forGuard(Entity guard) {
         return routes.getOrDefault(tileAt(guard.getCenter()),
                 new Route(List.of(guard.getCenter()), false));
     }

@@ -1,7 +1,9 @@
-package core;
+package core.gameplay;
 
 import com.almasb.fxgl.entity.Entity;
 import com.almasb.fxgl.entity.component.Component;
+
+import core.entity.Kind;
 
 import static com.almasb.fxgl.dsl.FXGL.*;
 
@@ -22,7 +24,6 @@ public class LaserTrap extends Component {
                     .forEach(g -> g.getComponent(GuardBrain.class).alarm(player.getCenter()));
             
             Alarm.trigger();
-            getNotificationService().pushNotification("ALARM!");
             cooldown = 3;
         }
     }

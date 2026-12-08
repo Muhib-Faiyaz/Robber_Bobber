@@ -1,4 +1,4 @@
-package core;
+package core.ui;
 
 import com.almasb.fxgl.app.scene.FXGLMenu;
 import com.almasb.fxgl.app.scene.MenuType;

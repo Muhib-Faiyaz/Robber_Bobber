@@ -1,7 +1,10 @@
-package core;
+package core.entity;
 
 import com.almasb.fxgl.entity.*;
 import com.almasb.fxgl.physics.HitBox;
+
+import core.gameplay.LaserTrap;
+
 import com.almasb.fxgl.physics.BoundingShape;
 import javafx.geometry.Point2D;
 

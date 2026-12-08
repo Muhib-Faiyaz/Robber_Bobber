@@ -1,4 +1,4 @@
-package core;
+package core.level;
 
 import static com.almasb.fxgl.dsl.FXGL.entityBuilder;
 import static com.almasb.fxgl.dsl.FXGL.spawn;

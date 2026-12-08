@@ -1,4 +1,4 @@
-package core;
+package core.gameplay;
 
 import com.almasb.fxgl.entity.component.Component;
 

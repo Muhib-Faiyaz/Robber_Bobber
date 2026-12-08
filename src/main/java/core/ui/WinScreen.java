@@ -1,4 +1,4 @@
-package core;
+package core.ui;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

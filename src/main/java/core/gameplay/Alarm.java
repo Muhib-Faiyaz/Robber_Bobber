@@ -1,4 +1,4 @@
-package core;
+package core.gameplay;
 
 import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
@@ -15,8 +15,10 @@ import static com.almasb.fxgl.dsl.FXGL.runOnce;
 
 import com.almasb.fxgl.time.TimerAction;
 
-/** Room-wide alarm. While it is on, every GuardBrain chases the player from any distance. */
-final class Alarm {
+
+
+
+public final class Alarm {
 
     private static boolean on;
     private static Rectangle tint;
@@ -34,30 +36,27 @@ final class Alarm {
     }
 
     static void trigger() {
-        if (on) {
-            return;
-        }
-        on = true;
-        play("Alarm.wav");  
+    if (on) return;
 
-        Rectangle tint = new Rectangle(getAppWidth(), getAppHeight(), Color.RED);
-        tint.setMouseTransparent(true);
-        FadeTransition pulse = new FadeTransition(Duration.seconds(0.4), tint);
-        pulse.setFromValue(0.10);
-        pulse.setToValue(0.30);
-        pulse.setAutoReverse(true);
-        pulse.setCycleCount(Animation.INDEFINITE);
-        pulse.play();
-        addUINode(tint);
+    on = true;
+    play("Alarm.wav");
 
-        runOnce(() -> {
-            on = false;
-            pulse.stop();
-            removeUINode(tint);
-        }, Duration.seconds(DURATION));
-    }
+    tint = new Rectangle(getAppWidth(), getAppHeight(), Color.RED);
+    tint.setMouseTransparent(true);
 
-     static void reset() {
+    pulse = new FadeTransition(Duration.seconds(0.4), tint);
+    pulse.setFromValue(0.10);
+    pulse.setToValue(0.30);
+    pulse.setAutoReverse(true);
+    pulse.setCycleCount(Animation.INDEFINITE);
+
+    addUINode(tint);
+    pulse.play();
+
+    timeout = runOnce(Alarm::reset, Duration.seconds(DURATION));
+}
+
+    public static void reset() {
         on = false;
 
         if (timeout != null) {

@@ -1,9 +1,12 @@
-package core;
+package core.audio;
 
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
 import static com.almasb.fxgl.dsl.FXGL.getGameWorld;
+
+import core.entity.Kind;
+import core.gameplay.GuardBrain;
 
 public class RoomMusic {
     private MediaPlayer gameplayMusic;

@@ -1,4 +1,4 @@
-package core;
+package core.entity;
 
 public enum Kind{
     PLAYER,

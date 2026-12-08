@@ -1,4 +1,4 @@
-package core;
+package core.ui;
 
 import javafx.scene.control.Button;
 import javafx.scene.layout.Pane;
