@@ -24,7 +24,7 @@ public class gameEntityFactory implements EntityFactory {
         .collidable()
         .with(new SpriteComponent())
         .bbox(new HitBox("playerBody", new Point2D(4,4),BoundingShape.box(width-4,height-4)))
-        .with(new HealthComponent(100))
+       
         .with("width",width)
         .with("height",height)
         .build();

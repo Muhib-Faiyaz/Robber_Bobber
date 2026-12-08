@@ -19,10 +19,12 @@ import javafx.scene.paint.Color;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
+import javafx.application.Platform;
+import javafx.scene.Cursor;
+
 public class CoreApp extends GameApplication {
 
 private Entity player;
-private HealthComponent pHp;
 
 private static final int tile=48;
 private  int worldWidth ;
@@ -47,13 +49,15 @@ private boolean roomMusicStarted;
 private boolean chaseMusicActive;
 private MediaPlayer victoryMusic;
 
+private boolean roomTransitionPending;
+
  public static void main(String[] args) { launch(args); }
 
 
  @Override
  protected void initSettings(GameSettings settings) {
- settings.setTitle("Caught In The Act");
- settings.setVersion("0.90");
+ settings.setTitle("Robber Bobber");
+ settings.setVersion("1.00");
  settings.setWidth(windowX);
  settings.setHeight(windowY);
 
@@ -98,7 +102,7 @@ private void startRoom(String[] map) {
     wallMovement = new WallMovement(worldWidth, worldHeight);
 
     player = LoadRoom.loadRoom(map, tile);
-    pHp = player.getComponent(HealthComponent.class);
+
 
     PatrolRoutes patrols = PatrolRoutes.load(tile);
 
@@ -118,6 +122,11 @@ private void startRoom(String[] map) {
 
 private void openRoom(int index) {
 
+    if(roomTransitionPending) return ;
+
+    roomTransitionPending = true;
+    
+    Platform.runLater(()->{
     stopGameOverMusic();
     stopRoomMusic();
     if (victoryMusic != null) {
@@ -128,6 +137,7 @@ private void openRoom(int index) {
     Alarm.reset();
     levelIndex = index;
     getGameController().startNewGame();
+    });
     
 }   
  @Override 
@@ -160,17 +170,7 @@ private void openRoom(int index) {
         finish(Phase.LOST);
 
     });
-    onCollisionBegin(Kind.PLAYER, Kind.TRAP, (p,g)->{
 
-        pHp.damage(50);
-        hud.setStatus("Damage Taken 50 . Health reamaining : "+pHp.getHp());
-        if(pHp.getHp()<=0){
-            hud.setStatus("You're DEAD");
-            finish(Phase.LOST);
-        }
-        
-
-    });
  }
 
  private void bind(KeyCode key, String name , java.util.function.Consumer<Boolean> set){
@@ -244,6 +244,11 @@ private void openRoom(int index) {
     protected void initUI(){
         hud =new Hud();
         hud.initUI();
+
+        Platform.runLater(() -> {
+            getGameScene().setCursor(Cursor.DEFAULT);
+            roomTransitionPending = false;
+        });
     }
 
     private void showGameOver() {

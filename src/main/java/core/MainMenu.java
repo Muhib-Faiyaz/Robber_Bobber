@@ -19,6 +19,8 @@ public class MainMenu extends FXGLMenu {
 
         super(MenuType.MAIN_MENU);
 
+        getContentRoot().setCursor(javafx.scene.Cursor.DEFAULT);
+
         Label title = new Label("Caught In the Act");
 
         title.setStyle(
