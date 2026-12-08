@@ -1,7 +1,5 @@
 package core;
 
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
 import com.almasb.fxgl.entity.*;
 import com.almasb.fxgl.physics.HitBox;
 import com.almasb.fxgl.physics.BoundingShape;
@@ -113,14 +111,14 @@ public Entity spawnWall(SpawnData data) {
  public Entity spawnTrap(SpawnData data){
     int width = data.get("width");
     int height = data.get("height");
-    Rectangle view = new Rectangle(width, height, Color.MAGENTA);
+    // Rectangle view = new Rectangle(width, height, Color.MAGENTA);
 
     return entityBuilder(data)
     .type(Kind.TRAP)
     .view("laserTrap.png")
     .bbox(new HitBox(BoundingShape.box(width,height)))
     .collidable()
-    .with(new LaserTrap(view))
+    .with(new LaserTrap())
     .build();
  }
 

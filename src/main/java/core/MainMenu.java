@@ -2,10 +2,9 @@ package core;
 
 import com.almasb.fxgl.app.scene.FXGLMenu;
 import com.almasb.fxgl.app.scene.MenuType;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.Pane;
+
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.Media;
 
@@ -17,44 +16,44 @@ public class MainMenu extends FXGLMenu {
 
     public MainMenu (){
 
-        super(MenuType.MAIN_MENU);
+    super(MenuType.MAIN_MENU);
 
-        getContentRoot().setCursor(javafx.scene.Cursor.DEFAULT);
+    getContentRoot().setCursor(javafx.scene.Cursor.DEFAULT);
 
-        Label title = new Label("Caught In the Act");
+    double width = getAppWidth();
+    double height = getAppHeight();
 
-        title.setStyle(
-                    "-fx-font-family: 'Monospaced';" +
-                    "-fx-font-size: 42px;" +
-                    "-fx-font-weight: bold;" +
-                    "-fx-text-fill: #ffd36a;"
-        );
+    Pane layout = new Pane();
+    layout.setPrefSize(width, height);
 
-         Button start = new Button("Start");
-        start.setStyle(
-                "-fx-background-color: #ffd36a;" +
-                "-fx-text-fill: #24190d;" +
-                "-fx-font-size: 20px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-padding: 10 36 10 36;"
-        );
+    var background = MainMenu.class.getResource("/assets/textures/menu.png");
+    if (background == null) {
+        throw new IllegalStateException("Missing /assets/textures/menu.png");
+    }
 
-        start.setOnAction(event-> fireNewGame());
+    layout.setStyle(
+            "-fx-background-image: url('" + background.toExternalForm() + "');" +
+            "-fx-background-size: 100% 100%;" +
+            "-fx-background-repeat: no-repeat;"
+    );
 
+    Button start = new Button();
+    start.setAccessibleText("Start");
+    start.setOpacity(0);
+    start.setPickOnBounds(true);
+    start.setManaged(false);
+    start.setOnAction(event -> fireNewGame());
 
-        VBox layout = new VBox(24, title, start);
-        layout.setAlignment(Pos.CENTER);
-        layout.setPrefSize(getAppWidth(), getAppHeight());
-        
-        var background = MainMenu.class.getResource("/assets/textures/menu.png");
-        layout.setStyle(
-        "-fx-background-color: #18212c;" +
-        "-fx-background-image: url('" + background.toExternalForm() + "');" +
-        "-fx-background-size: cover;" +
-        "-fx-background-position: center;"
-);
+    // START button bounds in the 800 × 600 artwork.
+    start.resizeRelocate(
+            286 * width / 800.0,
+            288 * height / 600.0,
+            228 * width / 800.0,
+            82 * height / 600.0
+    );
 
-        getContentRoot().getChildren().add(layout);
+    layout.getChildren().add(start);
+    getContentRoot().getChildren().add(layout);
 
     }
     @Override

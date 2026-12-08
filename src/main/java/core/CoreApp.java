@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
 import com.almasb.fxgl.app.scene.FXGLMenu;
@@ -251,55 +252,45 @@ private void openRoom(int index) {
         });
     }
 
-    private void showGameOver() {
-    Label title = new Label("GAME OVER");
-    title.setStyle(
-            "-fx-font-family: 'Monospaced';" +
-            "-fx-font-size: 44px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-text-fill: #ffd36a;"
-    );
+   private void showGameOver() {
+    double width = getAppWidth();
+    double height = getAppHeight();
 
-    Button retry = new Button("Retry");
-    retry.setStyle(
-            "-fx-background-color: #ffd36a;" +
-            "-fx-text-fill: #24190d;" +
-            "-fx-font-size: 18px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-padding: 10 32;"
-    );
-    retry.setOnAction(event -> openRoom(levelIndex));
+    Pane overlay = new Pane();
+    overlay.setPrefSize(width, height);
 
-    Label shortcut = new Label("Press R to retry");
-    shortcut.setStyle("-fx-text-fill: #d6dae2;");
+    Button restart = new Button("Restart");
+    restart.setManaged(false);
+    restart.setPickOnBounds(true);
+    restart.setOnAction(event -> openRoom(levelIndex));
 
-    int coinsLeft = getGameWorld().getEntitiesByType(Kind.COIN).size();
-
-    Label remaining = new Label("Coins remaining: " + coinsLeft);
-    remaining.setStyle("-fx-text-fill: #ffd36a; -fx-font-size: 18px;");
-
-    VBox overlay = new VBox(16, title, remaining, retry, shortcut);
-    overlay.setAlignment(Pos.CENTER);
-    overlay.setPrefSize(getAppWidth(), getAppHeight());
-    
-    var jailArt = CoreApp.class.getResource( "/assets/textures/gameOver.png");
+    var jailArt = CoreApp.class.getResource("/assets/textures/gameOver.png");
 
     if (jailArt != null) {
         overlay.setStyle(
                 "-fx-background-image: url('" + jailArt.toExternalForm() + "');" +
-                "-fx-background-size: cover;" +
-                "-fx-background-position: center;" +
+                "-fx-background-size: 100% 100%;" +
                 "-fx-background-repeat: no-repeat;"
         );
+
+        restart.setOpacity(0);
+        // Restart artwork bounds in the 800 × 600 image.
+        restart.resizeRelocate(
+                272 * width / 800.0,
+                262 * height / 600.0,
+                274 * width / 800.0,
+                86 * height / 600.0
+        );
     } else {
+        System.err.println("Missing /assets/textures/gameOver.png");
         overlay.setStyle("-fx-background-color: #0a0e18;");
-        System.err.println("Missing game-over-background.png in assets/textures");
+        restart.resizeRelocate((width - 160) / 2, (height - 48) / 2, 160, 48);
     }
 
+    overlay.getChildren().add(restart);
     addUINode(overlay, 0, 0);
     startGameOverMusic();
-
-    }
+}
  
 
     private void finish(Phase next){
@@ -326,14 +317,14 @@ private void openRoom(int index) {
     private void startGameOverMusic() {
     stopGameOverMusic();
 
-    var track = CoreApp.class.getResource("/assets/music/menuMusic.mp3");
+    var track = CoreApp.class.getResource("/assets/music/gameOver.mp3");
     if (track == null) {
         System.err.println("Missing menuMusic.mp3 in assets/music");
         return;
     }
 
     gameOverMusic = new MediaPlayer(new Media(track.toExternalForm()));
-    gameOverMusic.setVolume(0.10);
+    gameOverMusic.setVolume(0.25);
     gameOverMusic.setCycleCount(MediaPlayer.INDEFINITE);
     gameOverMusic.play();
 }
@@ -406,51 +397,59 @@ private void openRoom(int index) {
 
 
 private void showWinScreen() {
-    boolean hasNextLevel = levelIndex + 1 < rooms.size();
+    int nextIndex = levelIndex + 1;
+    boolean hasNextLevel = nextIndex < rooms.size();
 
-    Label title = new Label(hasNextLevel ? "LEVEL COMPLETE" : "CAMPAIGN COMPLETE");
-    title.setStyle(
-            "-fx-font-size: 42px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-text-fill: #ffd36a;"
-    );
+    double width = getAppWidth();
+    double height = getAppHeight();
 
-    Label instructions = new Label(hasNextLevel
-            ? "Press Enter for the next level or R to replay this one."
-            : "You escaped every level! Press R to replay the final room.");
-    instructions.setStyle("-fx-font-size: 16px; -fx-text-fill: white;");
+    Pane overlay = new Pane();
+    overlay.setPrefSize(width, height);
 
-    Button next = new Button(hasNextLevel ? "Next Level" : "Replay Final Room");
-    next.setStyle(
-            "-fx-background-color: #ffd36a;" +
-            "-fx-text-fill: #24190d;" +
-            "-fx-font-size: 18px;" +
-            "-fx-padding: 10 30;"
-    );
-    next.setOnAction(event ->
-            openRoom(hasNextLevel ? levelIndex + 1 : levelIndex));
+    String imagePath = hasNextLevel
+            ? "/assets/textures/winMenu1.png"
+            : "/assets/textures/gameWin2.png";
 
-    VBox overlay = new VBox(16, title, instructions, next);
-    overlay.setAlignment(Pos.CENTER);
-    overlay.setPrefSize(getAppWidth(), getAppHeight());
+    var artwork = CoreApp.class.getResource(imagePath);
 
-    var rooftop = CoreApp.class.getResource("/assets/textures/winMenu1.png");
-
-    if (hasNextLevel && rooftop != null) {
-
-        overlay.getChildren().remove(title);
-        overlay.setAlignment(Pos.TOP_CENTER);
-
+    if (artwork != null) {
         overlay.setStyle(
-                "-fx-background-image: url('" + rooftop.toExternalForm() + "');" +
-                "-fx-background-size: cover;" +
-                "-fx-background-position: center;" +
-                "-fx-background-repeat: no-repeat;" +
-                "-fx-padding: 325 0 0 0;"
+                "-fx-background-image: url('" + artwork.toExternalForm() + "');" +
+                "-fx-background-size: 100% 100%;" +
+                "-fx-background-repeat: no-repeat;"
         );
     } else {
-        overlay.setStyle("-fx-background-color: rgba(10, 14, 24, 0.88);");
+        System.err.println("Missing win artwork: " + imagePath);
+        overlay.setStyle("-fx-background-color: #0a0e18;");
+
+        Label message = new Label(hasNextLevel
+                ? "Level Complete · Press Enter for the next level"
+                : "Campaign Complete · Press R to replay the final room");
+        message.setStyle("-fx-text-fill: white; -fx-font-size: 18px;");
+        message.setPrefWidth(width);
+        message.setAlignment(Pos.CENTER);
+        message.relocate(0, height / 2);
+        overlay.getChildren().add(message);
     }
+
+    if (hasNextLevel && artwork != null) {
+        Button next = new Button("Next Level");
+        next.setManaged(false);
+        next.setPickOnBounds(true);
+        next.setOpacity(0);
+        next.setOnAction(event -> openRoom(nextIndex));
+
+        // Approximate button bounds on the black-striped rooftop art at 800 × 600.
+        next.resizeRelocate(
+                278 * width / 800.0,
+                356 * height / 600.0,
+                243 * width / 800.0,
+                71 * height / 600.0
+        );
+
+        overlay.getChildren().add(next);
+    }
+
     addUINode(overlay, 0, 0);
 
     victoryMusic = loadLoop("/assets/music/gameWin.wav", 0.30);
