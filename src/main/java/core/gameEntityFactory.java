@@ -2,7 +2,6 @@ package core;
 
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.shape.Circle;
 import com.almasb.fxgl.entity.*;
 import com.almasb.fxgl.physics.HitBox;
 import com.almasb.fxgl.physics.BoundingShape;
@@ -98,9 +97,9 @@ public Entity spawnWall(SpawnData data) {
     int width = data.get("width");
 
     var shelf = texture("shelfHorizontal.png");
-   shelf.setPreserveRatio(true);
-   shelf.setFitWidth(width);
-   shelf.setSmooth(false);
+    shelf.setPreserveRatio(true);
+    shelf.setFitWidth(width);
+    shelf.setSmooth(false);
 
     return entityBuilder(data)
             .type(Kind.WALL)

@@ -45,7 +45,7 @@ public class LoadRoom {
                     }
                     case 'O'->{
                         SpawnData objectData= new SpawnData(x,y+12);
-                        objectData.put("width",tile).put("height",tile).put("color",Color.WHITE);
+                        objectData.put("width",tile).put("height",tile/2).put("color",Color.WHITE);
                         spawn("object",objectData);
                     }
                     case 'C'->{

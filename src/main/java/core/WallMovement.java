@@ -2,7 +2,7 @@ package core;
 
 import static com.almasb.fxgl.dsl.FXGL.getGameWorld;
 import com.almasb.fxgl.entity.Entity;
-import static com.almasb.fxgl.dsl.FXGL.play;
+
 
 final class WallMovement {
 
